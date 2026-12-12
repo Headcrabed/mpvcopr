@@ -131,18 +131,26 @@ for pkg in "${packages[@]}"; do
 		log "$pkg: 版本 $upver^$commitdate git${commit:0:7}"
 	fi
 
-	defines=(
-		--define "commit $commit"
-		--define "commitdate $commitdate"
-		--define "rel $rel"
-	)
-	[[ -n $upver ]] && defines+=(--define "upver $upver")
+	# Write the resolved commit/version into a copy of the spec.  This is
+	# important for Copr: it stores the spec together with the generated
+	# sources in its dist-git, and later rebuilds the SRPM from that spec.
+	# If the spec kept its built-in fallback commit, Source0 would not match
+	# the tarball that build-srpm.sh downloaded.
+	mkdir -p "$topdir/SPECS"
+	spec_with_values=$topdir/SPECS/$(basename "$spec")
+	{
+		printf '%%global commit %s\n' "$commit"
+		printf '%%global commitdate %s\n' "$commitdate"
+		printf '%%global rel %s\n' "$rel"
+		[[ -n $upver ]] && printf '%%global upver %s\n' "$upver"
+		cat "$spec"
+	} > "$spec_with_values"
 
-	rpmbuild -bs "$spec" \
+	rpmbuild -bs "$spec_with_values" \
 		--define "_topdir $topdir" \
 		--define "_sourcedir $sourcedir" \
 		--define "_srcrpmdir $srpmdir" \
-		"${defines[@]}" "${bcond_defines[@]}"
+		"${bcond_defines[@]}"
 done
 
 log "完成，生成的 SRPM:"
