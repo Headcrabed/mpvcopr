@@ -1,0 +1,41 @@
+name: Copr nightly build
+# 每天 UTC 03:17（北京时间 11:17）检查一次上游 master。
+# 只有 commit 变化才会产生新的 Version；同一天重复运行会得到相同的 NVR。
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: copr-nightly
+      cancel-in-progress: false
+    # 四个包在多个 chroot 上编译，留足时间；GitHub 上限是 360 分钟。
+    timeout-minutes: 350
+    container:
+      image: fedora:latest
+    steps:
+      # actions/checkout 需要容器内有 git。
+      - name: Install git for checkout
+        run: dnf -y install git tar gzip
+      - uses: actions/checkout@v4
+      - name: Install packaging tools
+        run: dnf -y install copr-cli rpm-build redhat-rpm-config
+      - name: Write Copr credentials
+        env:
+          COPR_CONFIG_CONTENT: ${{ secrets.COPR_CONFIG }}
+        run: |
+          if [ -z "$COPR_CONFIG_CONTENT" ]; then
+            echo "secret COPR_CONFIG 未设置" >&2
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.config"
+          printf '%s\n' "$COPR_CONFIG_CONTENT" > "$HOME/.config/copr"
+          chmod 600 "$HOME/.config/copr"
+      - name: Configure Copr project and chroots
+        run: ./copr-setup.sh
+      - name: Build SRPMs and submit
+        run: ./copr-nightly.sh
