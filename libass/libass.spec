@@ -9,7 +9,7 @@
 #
 # Fedora's libass package uses autotools and runs "make check".  Tests are
 # disabled here: the meson test program and checkasm are not built and no
-# %check is run, so a test failure cannot block the nightly repository.
+# check section is run, so a test failure cannot block the nightly repository.
 #
 # Versioning: <upstream base>^<date>git<short commit>.  The values below are
 # fallbacks for standalone builds; build-srpm.sh overrides them.
@@ -61,8 +61,8 @@ developing applications that use %{name}.
 
 %build
 # Build a shared library (upstream's meson default is static).
-# Fedora's %meson macro sets --auto-features=enabled, which would force the
-# Windows/Apple-only font providers and the optional test tools on Linux.
+# Fedora's meson RPM macro sets --auto-features=enabled, which would force
+# the Windows/Apple-only font providers and the optional test tools on Linux.
 # Disable them explicitly; tests are disabled for nightly builds.
 %meson \
   -Ddefault_library=shared \

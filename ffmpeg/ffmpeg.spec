@@ -246,7 +246,7 @@ shared library links needed to build applications against this FFmpeg.
 %autosetup -n FFmpeg-%{commit}
 
 %build
-# FFmpeg's configure is not autoconf-generated, so %configure cannot be used.
+# FFmpeg's configure is not autoconf-generated, so the configure macro cannot be used.
 # External libraries are auto-detected by default; the BuildRequires above
 # make sure they are present.
 ./configure \
