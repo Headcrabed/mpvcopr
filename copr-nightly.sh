@@ -4,8 +4,10 @@
 #
 # 构建顺序:
 #   1) libass + libplacebo      （互相独立，可并行）
-#   2) ffmpeg                   （链接刚构建好的 libass / libplacebo）
-#   3) mpv                      （链接上面三个）
+#   2) mpv                      （链接 libass/libplacebo 和 buildroot 的 ffmpeg）
+#
+# ffmpeg-git 不在默认流水线里：mpv-git 不绑定特定 ffmpeg，直接使用
+# buildroot 中的 Fedora ffmpeg-free / RPM Fusion ffmpeg。
 #
 # 用法:
 #   ./copr-nightly.sh
@@ -44,10 +46,7 @@ submit_and_wait() {
 echo '==> 第一层: libass-git + libplacebo-git'
 submit_and_wait "$(srpm_for libass)" "$(srpm_for libplacebo)"
 
-echo '==> 第二层: ffmpeg-git'
-submit_and_wait "$(srpm_for ffmpeg)"
-
-echo '==> 第三层: mpv-git'
+echo '==> 第二层: mpv-git'
 # 这里不用 --nowait：构建失败时 copr-cli 会返回非 0，CI 能直接看到。
 copr-cli --config "$config" build "$project" "$(srpm_for mpv)"
 

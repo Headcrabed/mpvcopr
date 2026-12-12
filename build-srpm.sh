@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
-# 从上游 git master 生成四个软件包的快照 SRPM。
+# 从上游 git master 生成 mpv/libass/libplacebo（以及可选 ffmpeg）的快照 SRPM。
 #
 # 用法:
-#   ./build-srpm.sh                       # 构建全部
+#   ./build-srpm.sh                       # 构建默认的 libass/libplacebo/mpv
 #   ./build-srpm.sh mpv                   # 只构建指定包
+#   ./build-srpm.sh ffmpeg                # 可选：单独构建 ffmpeg-git
 #   REL=2 ./build-srpm.sh                 # 同一提交强制重建时使用
 #   MPV_COMMIT=<sha> ./build-srpm.sh      # 把某个包固定到指定提交
 #   RPMBUILD_WITH=nonfree ./build-srpm.sh # 打开 spec 里的 nonfree bcond
@@ -32,7 +33,9 @@ done
 
 packages=("$@")
 if ((${#packages[@]} == 0)); then
-	packages=(libass libplacebo ffmpeg mpv)
+	# ffmpeg-git 是可选项，默认不参与 mpv 构建；mpv 使用 buildroot
+	# 里的 ffmpeg（Fedora ffmpeg-free 或 RPM Fusion ffmpeg）。
+	packages=(libass libplacebo mpv)
 fi
 # 允许写成 mpv-git / ffmpeg-git 这类 RPM 包名。
 normalized=()

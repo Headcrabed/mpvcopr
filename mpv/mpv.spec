@@ -7,7 +7,11 @@
 #   - meson gets only a few stable options; everything else is detected via
 #     --auto-features=auto, so upstream option renames do not immediately
 #     break the nightly build;
-#   - no appstream/desktop validation is run.
+#   - no appstream/desktop validation is run;
+#   - FFmpeg is intentionally not pinned: the libav* BuildRequires are
+#     resolved from the build root (Fedora ffmpeg-free or RPM Fusion
+#     ffmpeg), so the resulting mpv-git works with the user's existing
+#     ffmpeg.  libplacebo still comes from libplacebo-git.
 
 %{!?upver:%global upver 0.42.0}
 %{!?commit:%global commit e217f7671855461462edad5cfa0c5d572971585b}
