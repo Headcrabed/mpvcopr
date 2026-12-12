@@ -12,6 +12,8 @@
 #
 set -euo pipefail
 
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
 spec=${1:-}
 outdir=${2:-.}
 
@@ -32,7 +34,7 @@ dnf -y install --setopt=install_weak_deps=False \
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-BUILD_TOPDIR=$tmp ./build-srpm.sh "$pkg"
+BUILD_TOPDIR=$tmp "$here/build-srpm.sh" "$pkg"
 
 mkdir -p "$outdir"
 cp "$tmp"/SRPMS/"$pkg"-*.src.rpm "$outdir"/
