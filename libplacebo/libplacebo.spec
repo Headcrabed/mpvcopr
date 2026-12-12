@@ -39,8 +39,10 @@ BuildRequires:  spirv-tools-devel
 BuildRequires:  vulkan-devel
 BuildRequires:  xxhash-devel
 
-Provides:       libplacebo = %{version}-%{release}
-Obsoletes:      libplacebo < %{version}-%{release}
+# Do NOT obsolete Fedora's libplacebo: this snapshot has a different soname
+# (libplacebo.so.415 vs the distro's libplacebo.so.360), so both runtime
+# libraries can coexist.  Fedora's ffmpeg/libavfilter still link against the
+# distro soname, while mpv-git links against this one.
 
 %description
 libplacebo is essentially the core rendering algorithms and ideas of
@@ -57,8 +59,6 @@ the following goals:
 %package        devel
 Summary:        Development files for %{name}
 Requires:       %{name}%{?_isa} = %{version}-%{release}
-Provides:       libplacebo-devel = %{version}-%{release}
-Obsoletes:      libplacebo-devel < %{version}-%{release}
 
 %description    devel
 The %{name}-devel package contains libraries and header files for
