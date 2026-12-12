@@ -61,11 +61,18 @@ developing applications that use %{name}.
 
 %build
 # Build a shared library (upstream's meson default is static).
-# Tests are disabled.
+# Fedora's %meson macro sets --auto-features=enabled, which would force the
+# Windows/Apple-only font providers and the optional test tools on Linux.
+# Disable them explicitly; tests are disabled for nightly builds.
 %meson \
   -Ddefault_library=shared \
-  -Dcheckasm=disabled \
-  -Dtest=disabled
+  -Ddirectwrite=disabled \
+  -Dcoretext=disabled \
+  -Dtest=disabled \
+  -Dcompare=disabled \
+  -Dprofile=disabled \
+  -Dfuzz=disabled \
+  -Dcheckasm=disabled
 %meson_build
 
 %install
