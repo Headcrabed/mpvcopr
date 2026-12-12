@@ -11,15 +11,16 @@
 %{!?commitdate:%global commitdate 20261212}
 %{!?rel:%global rel 1}
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
+%global pkgname libplacebo
 
-Name:           libplacebo
+Name:           libplacebo-git
 Version:        %{upver}^%{commitdate}git%{shortcommit}
 Release:        %{rel}%{?dist}
 Summary:        Reusable library for GPU-accelerated video/image rendering primitives
 
 License:        LGPL-2.0-or-later
 URL:            https://github.com/haasn/libplacebo
-Source0:        %{url}/archive/%{commit}/%{name}-%{commit}.tar.gz
+Source0:        %{url}/archive/%{commit}/%{pkgname}-%{commit}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -38,6 +39,9 @@ BuildRequires:  spirv-tools-devel
 BuildRequires:  vulkan-devel
 BuildRequires:  xxhash-devel
 
+Provides:       libplacebo = %{version}-%{release}
+Obsoletes:      libplacebo < %{version}-%{release}
+
 %description
 libplacebo is essentially the core rendering algorithms and ideas of
 mpv turned into a library. This grew out of an interest to accomplish
@@ -53,13 +57,15 @@ the following goals:
 %package        devel
 Summary:        Development files for %{name}
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+Provides:       libplacebo-devel = %{version}-%{release}
+Obsoletes:      libplacebo-devel < %{version}-%{release}
 
 %description    devel
 The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%autosetup -n %{name}-%{commit}
+%autosetup -n %{pkgname}-%{commit}
 
 %build
 %meson \

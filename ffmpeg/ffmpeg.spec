@@ -1,7 +1,7 @@
 # Nightly snapshot packaging for FFmpeg git master.
 #
 # Relationship with Fedora's ffmpeg-free and RPM Fusion's ffmpeg:
-#   - This spec produces ffmpeg / ffmpeg-libs / ffmpeg-devel.
+#   - This spec produces ffmpeg-git / ffmpeg-git-libs / ffmpeg-git-devel.
 #   - Provides/Obsoletes take over Fedora's ffmpeg-free, libav*-free and
 #     the corresponding -devel packages, avoiding file conflicts.
 #   - The enabled feature set mirrors Fedora's default (free) build as
@@ -23,6 +23,7 @@
 %{!?rel:%global rel 1}
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
+%global pkgname ffmpeg
 %global ghurl https://github.com/FFmpeg/FFmpeg
 
 # RPM Fusion free features, enabled by default. Build with --without fusion
@@ -33,7 +34,7 @@
 # nonfree and produces a binary built with --enable-nonfree.
 %bcond_with nonfree
 
-Name:           ffmpeg
+Name:           ffmpeg-git
 Version:        %{upver}^%{commitdate}git%{shortcommit}
 Release:        %{rel}%{?dist}
 Summary:        A complete solution to record, convert and stream audio and video
@@ -42,7 +43,7 @@ Summary:        A complete solution to record, convert and stream audio and vide
 # binaries are not redistributable.
 License:        GPL-3.0-or-later
 URL:            https://ffmpeg.org/
-Source0:        %{ghurl}/archive/%{commit}/%{name}-%{commit}.tar.gz
+Source0:        %{ghurl}/archive/%{commit}/%{pkgname}-%{commit}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
@@ -175,9 +176,11 @@ BuildRequires:  faac-devel
 %endif
 
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
-# Take over Fedora's ffmpeg-free main package.
+# Take over Fedora's ffmpeg-free and RPM Fusion's ffmpeg main packages.
 Provides:       ffmpeg-free = %{version}-%{release}
 Obsoletes:      ffmpeg-free < %{version}-%{release}
+Provides:       ffmpeg = %{version}-%{release}
+Obsoletes:      ffmpeg < %{version}-%{release}
 
 %description
 FFmpeg is a leading multimedia framework, able to decode, encode, transcode,
@@ -190,7 +193,9 @@ It is a development snapshot, not an official Fedora or RPM Fusion build.
 %package libs
 Summary:        FFmpeg shared libraries
 License:        GPL-3.0-or-later
-# Take over Fedora's per-library runtime packages.
+# Take over Fedora's per-library runtime packages and RPM Fusion's libs.
+Provides:       ffmpeg-libs = %{version}-%{release}
+Obsoletes:      ffmpeg-libs < %{version}-%{release}
 Provides:       libavcodec-free = %{version}-%{release}
 Obsoletes:      libavcodec-free < %{version}-%{release}
 Provides:       libavdevice-free = %{version}-%{release}
@@ -214,6 +219,8 @@ libavfilter, libavformat, libavutil, libswresample and libswscale.
 Summary:        Development files for FFmpeg
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
 Requires:       pkgconfig
+Provides:       ffmpeg-devel = %{version}-%{release}
+Obsoletes:      ffmpeg-devel < %{version}-%{release}
 Provides:       ffmpeg-free-devel = %{version}-%{release}
 Obsoletes:      ffmpeg-free-devel < %{version}-%{release}
 Provides:       libavcodec-free-devel = %{version}-%{release}

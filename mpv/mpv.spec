@@ -14,8 +14,9 @@
 %{!?commitdate:%global commitdate 20261212}
 %{!?rel:%global rel 1}
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
+%global pkgname mpv
 
-Name:           mpv
+Name:           mpv-git
 Version:        %{upver}^%{commitdate}git%{shortcommit}
 Release:        %{rel}%{?dist}
 Summary:        Movie player playing most video formats and DVDs
@@ -24,7 +25,7 @@ Summary:        Movie player playing most video formats and DVDs
 # BSD/ISC/MIT code.
 License:        GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT
 URL:            https://mpv.io/
-Source0:        https://github.com/mpv-player/mpv/archive/%{commit}/%{name}-%{commit}.tar.gz
+Source0:        https://github.com/mpv-player/mpv/archive/%{commit}/%{pkgname}-%{commit}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  libatomic
@@ -93,6 +94,8 @@ Requires:       hicolor-icon-theme
 # VapourSynth is dlopen()ed at runtime, so RPM dependency generation
 # cannot see it.
 Requires:       vapoursynth-libs%{?_isa}
+Provides:       mpv = %{version}-%{release}
+Obsoletes:      mpv < %{version}-%{release}
 Provides:       mplayer-backend
 Recommends:     (yt-dlp or youtube-dl)
 Suggests:       yt-dlp
@@ -110,6 +113,8 @@ This package is a git master snapshot, not an official Fedora build.
 %package libs
 Summary:        Dynamic library for Mpv frontends
 Requires:       vapoursynth-libs%{?_isa}
+Provides:       mpv-libs = %{version}-%{release}
+Obsoletes:      mpv-libs < %{version}-%{release}
 Recommends:     (yt-dlp or youtube-dl)
 Suggests:       yt-dlp
 
@@ -120,14 +125,16 @@ This package contains the dynamic library libmpv, which provides access to Mpv.
 Summary:        Development package for libmpv
 Provides:       %{name}-libs-devel = %{?epoch:%{epoch}:}%{version}-%{release}
 Obsoletes:      %{name}-libs-devel < %{?epoch:%{epoch}:}%{version}-%{release}
+Provides:       mpv-devel = %{version}-%{release}
+Obsoletes:      mpv-devel < %{version}-%{release}
 Requires:       %{name}-libs%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 
 %description devel
 This package contains development header files and libraries for Mpv.
 
 %prep
-%autosetup -n %{name}-%{commit}
-sed -e "s|/usr/local/etc|%{_sysconfdir}/%{name}|" -i etc/%{name}.conf
+%autosetup -n %{pkgname}-%{commit}
+sed -e "s|/usr/local/etc|%{_sysconfdir}/%{pkgname}|" -i etc/%{pkgname}.conf
 
 %build
 %meson \
@@ -142,27 +149,27 @@ sed -e "s|/usr/local/etc|%{_sysconfdir}/%{name}|" -i etc/%{name}.conf
 
 %install
 %meson_install
-install -d -m 0755 %{buildroot}%{_sysconfdir}/%{name}
+install -d -m 0755 %{buildroot}%{_sysconfdir}/%{pkgname}
 
 %files
-%docdir %{_docdir}/%{name}/
+%docdir %{_docdir}/%{pkgname}/
 %license LICENSE.GPL LICENSE.LGPL Copyright
-%{_docdir}/%{name}/
-%{_bindir}/%{name}
-%{_datadir}/applications/%{name}.desktop
-%{_datadir}/icons/hicolor/*/apps/%{name}*.*
-%{bash_completions_dir}/%{name}
-%{zsh_completions_dir}/_%{name}
-%{fish_completions_dir}/%{name}.fish
-%{_mandir}/man1/%{name}.*
-%{_metainfodir}/%{name}.metainfo.xml
-%dir %{_sysconfdir}/%{name}/
+%{_docdir}/%{pkgname}/
+%{_bindir}/%{pkgname}
+%{_datadir}/applications/%{pkgname}.desktop
+%{_datadir}/icons/hicolor/*/apps/%{pkgname}*.*
+%{bash_completions_dir}/%{pkgname}
+%{zsh_completions_dir}/_%{pkgname}
+%{fish_completions_dir}/%{pkgname}.fish
+%{_mandir}/man1/%{pkgname}.*
+%{_metainfodir}/%{pkgname}.metainfo.xml
+%dir %{_sysconfdir}/%{pkgname}/
 
 %files libs
 %license LICENSE.GPL LICENSE.LGPL Copyright
-%{_libdir}/lib%{name}.so.*
+%{_libdir}/lib%{pkgname}.so.*
 
 %files devel
-%{_includedir}/%{name}/
-%{_libdir}/lib%{name}.so
-%{_libdir}/pkgconfig/%{name}.pc
+%{_includedir}/%{pkgname}/
+%{_libdir}/lib%{pkgname}.so
+%{_libdir}/pkgconfig/%{pkgname}.pc

@@ -34,6 +34,12 @@ packages=("$@")
 if ((${#packages[@]} == 0)); then
 	packages=(libass libplacebo ffmpeg mpv)
 fi
+# 允许写成 mpv-git / ffmpeg-git 这类 RPM 包名。
+normalized=()
+for pkg in "${packages[@]}"; do
+	normalized+=("${pkg%-git}")
+done
+packages=("${normalized[@]}")
 
 log() { printf '==> %s\n' "$*" >&2; }
 die() { printf '错误: %s\n' "$*" >&2; exit 1; }

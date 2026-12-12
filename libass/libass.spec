@@ -19,15 +19,16 @@
 %{!?commitdate:%global commitdate 20261212}
 %{!?rel:%global rel 1}
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
+%global pkgname libass
 
-Name:           libass
+Name:           libass-git
 Version:        %{upver}^%{commitdate}git%{shortcommit}
 Release:        %{rel}%{?dist}
 Summary:        Portable library for SSA/ASS subtitles rendering
 
 License:        ISC
 URL:            https://github.com/libass/libass
-Source0:        %{url}/archive/%{commit}/%{name}-%{commit}.tar.gz
+Source0:        %{url}/archive/%{commit}/%{pkgname}-%{commit}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -38,6 +39,9 @@ BuildRequires:  pkgconfig(fribidi) >= 0.19.1
 BuildRequires:  pkgconfig(harfbuzz) >= 1.2.3
 BuildRequires:  pkgconfig(libunibreak) >= 1.1
 
+Provides:       libass = %{version}-%{release}
+Obsoletes:      libass < %{version}-%{release}
+
 %description
 Libass is a portable library for SSA/ASS subtitles rendering.
 
@@ -45,13 +49,15 @@ Libass is a portable library for SSA/ASS subtitles rendering.
 Summary:        Development files for %{name}
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       pkgconfig
+Provides:       libass-devel = %{version}-%{release}
+Obsoletes:      libass-devel < %{version}-%{release}
 
 %description    devel
 The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%autosetup -n %{name}-%{commit}
+%autosetup -n %{pkgname}-%{commit}
 
 %build
 # Build a shared library (upstream's meson default is static).

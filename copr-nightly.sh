@@ -41,13 +41,13 @@ submit_and_wait() {
 	copr-cli --config "$config" watch-build $ids
 }
 
-echo '==> 第一层: libass + libplacebo'
+echo '==> 第一层: libass-git + libplacebo-git'
 submit_and_wait "$(srpm_for libass)" "$(srpm_for libplacebo)"
 
-echo '==> 第二层: ffmpeg'
+echo '==> 第二层: ffmpeg-git'
 submit_and_wait "$(srpm_for ffmpeg)"
 
-echo '==> 第三层: mpv'
+echo '==> 第三层: mpv-git'
 # 这里不用 --nowait：构建失败时 copr-cli 会返回非 0，CI 能直接看到。
 copr-cli --config "$config" build "$project" "$(srpm_for mpv)"
 
