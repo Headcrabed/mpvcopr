@@ -1,0 +1,11 @@
+[Unit]
+Description=Build mpv/libplacebo/libass/FFmpeg git master and submit to Fedora Copr
+Documentation=file://%h/code/mpvcopr/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=COPR_PROJECT=mpv-nightly
+ExecStartPre=%h/code/mpvcopr/copr-setup.sh
+ExecStart=%h/code/mpvcopr/copr-nightly.sh

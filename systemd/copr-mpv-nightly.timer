@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Copr build of the mpv git master stack
+
+[Timer]
+# 每天本地时间 04:30 左右触发；随机延迟避免整点拥堵。
+OnCalendar=*-*-* 04:30:00
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
