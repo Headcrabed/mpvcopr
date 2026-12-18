@@ -55,7 +55,7 @@ else
 	done
 	copr-cli --config "$config" create "$project" \
 		--repo-priority 1 \
-		--description "Nightly git master builds of mpv, libplacebo and libass" \
+		--description "Nightly mpv-git build with embedded libass/libplacebo master" \
 		"${create_args[@]}"
 fi
 

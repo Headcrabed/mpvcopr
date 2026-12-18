@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 #
-# 生成 SRPM 并按依赖顺序提交到 Fedora Copr。
+# 生成 mpv-git 的 SRPM 并提交到 Fedora Copr。
 #
-# 构建顺序:
-#   1) libass + libplacebo      （互相独立，可并行）
-#   2) mpv                      （链接 libass/libplacebo 和 buildroot 的 ffmpeg）
-#
-# ffmpeg-git 不在默认流水线里：mpv-git 不绑定特定 ffmpeg，直接使用
-# buildroot 中的 Fedora ffmpeg-free / RPM Fusion ffmpeg。
+# mpv-git 已经把 libass 和 libplacebo 的 git master 源码打包成私有共享库
+# （安装到 /usr/lib64/mpv-git），不再生成独立的 libass-git/libplacebo-git
+# 包。FFmpeg 使用 Copr buildroot 中的系统 ffmpeg，不固定到 ffmpeg-git。
 #
 # 用法:
 #   ./copr-nightly.sh
@@ -33,21 +30,18 @@ srpm_for() {
 	printf '%s\n' "$file"
 }
 
-# 提交一个或多个 SRPM，然后等待整批构建结束；任何失败都会让脚本退出。
-submit_and_wait() {
-	local out ids
-	out=$(copr-cli --config "$config" build "$project" "$@" --nowait)
-	printf '%s\n' "$out"
-	ids=$(sed -n 's/^Created builds: //p' <<<"$out")
-	[[ -n $ids ]] || { echo '错误: 无法从 copr-cli 输出中解析 build id' >&2; exit 1; }
-	copr-cli --config "$config" watch-build $ids
-}
+# 旧版独立包会留下过时的 Obsoletes，可能让 mpv 的 buildroot 解析错依赖。
+for old in libass-git libplacebo-git; do
+	if copr-cli --config "$config" get-package "$project" --name "$old" \
+		>/dev/null 2>&1; then
+		printf '警告: Copr 项目 %s 里仍有旧包 %s；请先删除：\n' \
+			"$project" "$old" >&2
+		printf '  copr-cli delete-package %s --name %s\n' "$project" "$old" >&2
+	fi
+done
 
-echo '==> 第一层: libass-git + libplacebo-git'
-submit_and_wait "$(srpm_for libass)" "$(srpm_for libplacebo)"
-
-echo '==> 第二层: mpv-git'
-# 这里不用 --nowait：构建失败时 copr-cli 会返回非 0，CI 能直接看到。
+echo '==> 提交 mpv-git'
+# 默认等待；构建失败时 copr-cli 返回非 0。
 copr-cli --config "$config" build "$project" "$(srpm_for mpv)"
 
 echo '==> 全部完成'

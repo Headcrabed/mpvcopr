@@ -13,7 +13,7 @@ jobs:
     concurrency:
       group: copr-nightly
       cancel-in-progress: false
-    # 三个包在多个 chroot 上编译，留足时间；GitHub 上限是 360 分钟。
+    # mpv-git（内置 libass/libplacebo master）在多个 chroot 上编译；GitHub 上限是 360 分钟。
     timeout-minutes: 350
     container:
       image: fedora:latest
@@ -37,5 +37,5 @@ jobs:
           chmod 600 "$HOME/.config/copr"
       - name: Configure Copr project and chroots
         run: ./copr-setup.sh
-      - name: Build SRPMs and submit
+      - name: Build SRPM and submit
         run: ./copr-nightly.sh

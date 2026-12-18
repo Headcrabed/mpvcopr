@@ -22,7 +22,7 @@ outdir=${2:-.}
 
 pkg=$(basename "$spec" .spec)
 case $pkg in
-	libass|libplacebo|ffmpeg|mpv) ;;
+	mpv|ffmpeg) ;;
 	*) echo "错误: 未知软件包 $pkg" >&2; exit 1 ;;
 esac
 
